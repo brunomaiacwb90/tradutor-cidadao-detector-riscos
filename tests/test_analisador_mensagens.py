@@ -72,3 +72,39 @@ def test_deve_sinalizar_incerteza_em_mensagem_ambigua_ou_curta():
     # Então
     assert resultado["nivel_risco"] == "INCERTO"
     assert "insuficiente" in resultado["aviso_limite_tecnico"].lower()
+
+
+def test_deve_detectar_golpe_falso_agendamento_ou_comprovante_pix():
+    # Dado (Cenário 6: Golpe de falso Pix ou devolução urgente)
+    mensagem = "Comprovante Pix agendado recebido. Para liberar ou estornar o valor agora, acesse o link."
+
+    # Quando
+    resultado = analisar_texto(mensagem)
+
+    # Então
+    assert "golpe_pix" in resultado["sinais_alerta"]
+    assert resultado["nivel_risco"] in ["MEDIO", "ALTO"]
+
+
+def test_deve_detectar_falsa_central_de_atendimento_0800():
+    # Dado (Cenário 7: Falsa central bancária pedindo ligação)
+    mensagem = "Compra suspeita aprovada no seu cartao. Caso nao reconheca, ligue imediatamente para 0800 123 4567."
+
+    # Quando
+    resultado = analisar_texto(mensagem)
+
+    # Então
+    assert "falsa_central_telefone" in resultado["sinais_alerta"]
+    assert resultado["nivel_risco"] == "ALTO"
+
+
+def test_deve_detectar_taxa_falsa_de_rastreio_ou_entrega():
+    # Dado (Cenário 8: Falso rastreio/alfândega com cobrança)
+    mensagem = "Seu pacote esta retido na alfandega. Regularize o rastreio pagando a taxa de R$ 27,90."
+
+    # Quando
+    resultado = analisar_texto(mensagem)
+
+    # Então
+    assert "falso_rastreio_entrega" in resultado["sinais_alerta"]
+    assert resultado["valor_identificado"] == "R$ 27,90"

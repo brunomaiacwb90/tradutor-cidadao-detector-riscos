@@ -7,7 +7,7 @@ def analisar_texto(texto: str) -> dict:
     sinais_alerta = []
 
     # 1. Detector de urgência extrema (RF02)
-    palavras_urgencia = ["urgente", "imediato", "imediatamente", "agora", "hoje às"]
+    palavras_urgencia = ["urgente", "imediato", "imediatamente", "agora", "hoje às", "hoje as"]
     if any(palavra in texto_minusculo for palavra in palavras_urgencia):
         sinais_alerta.append("urgencia_extrema")
 
@@ -26,14 +26,30 @@ def analisar_texto(texto: str) -> dict:
     if any(termo in texto_minusculo for termo in palavras_sensiveis):
         sinais_alerta.append("pedido_dado_sensivel")
 
-    # 5. Extração de valor monetário e prazo/data (RF01)
+    # 5. Detector de golpe envolvendo Pix agendado / estorno (RF02)
+    termos_pix = ["pix agendado", "estornar o valor", "comprovante pix", "devolucao pix", "devolução pix"]
+    if any(termo in texto_minusculo for termo in termos_pix):
+        sinais_alerta.append("golpe_pix")
+
+    # 6. Detector de falsa central de atendimento 0800 (RF02)
+    if re.search(r"\b0800[\s-]?\d{3}[\s-]?\d{4}\b", texto_minusculo) and (
+        "compra" in texto_minusculo or "nao reconheca" in texto_minusculo or "não reconheça" in texto_minusculo
+    ):
+        sinais_alerta.append("falsa_central_telefone")
+
+    # 7. Detector de falso rastreio / retenção na alfândega (RF02)
+    termos_entrega = ["retido na alfandega", "retido na alfândega", "taxa de entrega", "regularize o rastreio", "pacote retido"]
+    if any(termo in texto_minusculo for termo in termos_entrega):
+        sinais_alerta.append("falso_rastreio_entrega")
+
+    # 8. Extração de valor monetário e prazo/data (RF01)
     busca_valor = re.search(r"R\$\s?\d{1,3}(?:\.\d{3})*,\d{2}", texto_limpo)
     valor_identificado = busca_valor.group(0) if busca_valor else None
 
-    busca_prazo = re.search(r"\b\d{2}/\d{2}(?:/\d{2,4})?\b|hoje às \d{1,2}h", texto_minusculo)
+    busca_prazo = re.search(r"\b\d{2}/\d{2}(?:/\d{2,4})?\b|hoje às \d{1,2}h|hoje as \d{1,2}h", texto_minusculo)
     prazo_identificado = busca_prazo.group(0) if busca_prazo else None
 
-    # 6. Classificação de risco, incerteza e orientações éticas (RF03 e RF04)
+    # 9. Classificação de risco, incerteza e orientações éticas (RF03 e RF04)
     eh_mensagem_curta_ou_ambigua = (
         len(sinais_alerta) == 0
         and valor_identificado is None
@@ -44,8 +60,8 @@ def analisar_texto(texto: str) -> dict:
     if len(sinais_alerta) >= 2:
         nivel_risco = "ALTO"
         orientacao_soberana = (
-            "Sinais fortes de golpe identificados. Não clique no link nem pague agora. "
-            "Se quiser confirmar, acesse o portal oficial diretamente pelo seu navegador."
+            "Sinais fortes de golpe identificados. Não clique em links, não ligue para números "
+            "informados na mensagem nem faça pagamentos agora. Acesse o aplicativo ou portal oficial diretamente."
         )
         aviso_limite_tecnico = (
             "Esta análise automática verifica padrões conhecidos e não substitui a "
