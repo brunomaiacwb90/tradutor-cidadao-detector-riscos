@@ -82,7 +82,7 @@ class ManipuladorTradutor(BaseHTTPRequestHandler):
         return
 
 
-def iniciar_servidor(porta: int = 8000):
+def iniciar_servidor(porta: int = 8080):
     servidor = HTTPServer(("127.0.0.1", porta), ManipuladorTradutor)
     print(f"Tradutor Cidadão rodando localmente em: http://127.0.0.1:{porta}")
     print("Pressione Ctrl + C no terminal para encerrar.")

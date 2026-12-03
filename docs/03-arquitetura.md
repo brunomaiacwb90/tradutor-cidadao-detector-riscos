@@ -2,12 +2,12 @@
 
 ## 1. Visão Geral
 
-O **Tradutor Cidadão e Detector de Riscos** adota uma arquitetura monolítica modular em camadas, executada integralmente na máquina local do usuário (`localhost` / CLI), sem dependências de nuvem, bancos de dados remotos ou telemetria externa.
+O **Tradutor Cidadão e Detector de Riscos** adota uma arquitetura monolítica modular em camadas, executada integralmente na máquina local do usuário (`localhost:8080` / CLI), sem dependências de nuvem, bancos de dados remotos ou telemetria externa.
 
 ## 2. Diagrama de Fluxo Local
 
 ```text
-[ Usuário (Terminal CLI ou Navegador Local 127.0.0.1:8000) ]
+[ Usuário (Terminal CLI ou Navegador Local http://localhost:8080) ]
                            │
                            ▼ (Texto em memória volátil)
         ┌──────────────────────────────────────┐
