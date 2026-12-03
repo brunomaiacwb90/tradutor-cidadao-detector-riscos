@@ -46,3 +46,4 @@ Permitir que o cidadão insira o texto de uma mensagem, aviso, contrato curto ou
 * **Dado** que o usuário insere o texto: *"Lembrete: sua consulta odontológica está agendada para amanhã, 03/12, às 14h na Unidade Centro. Não é necessário responder."*
 * **Quando** o sistema executa a análise
 * **Então** deve resumir o compromisso (data, hora e local), indicar **Nenhum sinal de alerta identificado** e manter o aviso padrão de que a confirmação presencial/oficial sempre prevalece.
+
